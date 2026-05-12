@@ -70,4 +70,59 @@ document.addEventListener('DOMContentLoaded',()=>{
     //Dá a partida na transição dos slides
     runAutoPlay();
 
+   //INICIO DOS CONTADORES
+   ///////////////////////
+
+   //Seleciona os itens estatísticos (números)
+   const counters = document.querySelectorAll('.stat-num');
+
+   //Função responsável por subir progressivamente a numeração
+   function runCounterAnimation(el){
+    //pegar o valor data-target
+    const targetNumber = parseInt(el.getAttribute('data-target'));
+    //Definir o tempo de animação
+    const durationLimit = 2000; // 2000 milisegundos = 2 segundos
+
+    //Inicializar uma variável contador
+    let counterValue = 0;
+
+    //Logica: Divide o número alvo pela quantidade de frames (2000/20 = 100 frames)
+    const incrementAmount = targetNumber / (durationLimit / 20);
+
+    //Cria um looping temporal a cada 20 milisegundos
+    const updateVisualsTimer = setInterval(() => {
+        //Adiciona o incremento no valor atual
+        counterValue += incrementAmount;
+
+        //Verifica se já atingiu ou ultrapassou o alvo
+        if (counterValue >= targetNumber){
+            //Garante que o valor final é o alvo
+            el.innerText = targetNumber;
+            //interrompe o setInterval
+            clearInterval(updateVisualsTimer);
+        } else {
+            //Se ainda não chegou no alvo, altera o valor atual
+            el.innerText=Math.ceil(counterValue);
+        }
+    },20);
+   } //fecha a função run counter animation
+
+   //API MODERNA! O Observer que "observa" os elementos
+   const scrollObserver = 
+   new IntersectionObserver((entries, observerInstance) =>{
+    //Se observo algo?
+    entries.forEach(entry=>{
+        if (entry.isIntersecting){
+            runCounterAnimation(entry.target);
+            observerInstance.unobserve(entry.target);
+        }
+    });
+   }, {
+    threshold: 0.6 //Pelo menos 60% do elemento tem que estar visível
+   });
+
+   //Habilita o observer para cada entrada
+   counters.forEach(counterItem => {
+    scrollObserver.observe(counterItem);
+   });
 });
